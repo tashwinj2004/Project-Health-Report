@@ -34,7 +34,7 @@ Press `Ctrl+C` to stop both servers.
 ## What the System Does (Assignment Mapping)
 
 ### Phase 1 — RAG Methodology
-Defined in `docs/RAG_METHODOLOGY.md`. Covers:
+Defined in `READ_FIRST_Deliverables/RAG_METHODOLOGY.md`. Covers:
 - **Schedule Slippage** — baseline vs actual finish date variance
 - **Task Completion Rate** — weighted average `% Complete` across all tasks
 - **Blocker / Risk Count** — non-empty blocker/comment fields
@@ -129,7 +129,7 @@ JWT_SECRET_KEY=<your-secret>
 ├── data/                           # Excel project files go here
 ├── vector_store/
 │   └── outputs/                    # Generated .pptx and .html per project
-├── docs/
+├── READ_FIRST_Deliverables/
 │   ├── RAG_METHODOLOGY.md          # Phase 1 deliverable
 │   └── README.md                   # This file
 ├── backend/tests/                  # Unit tests (pytest)

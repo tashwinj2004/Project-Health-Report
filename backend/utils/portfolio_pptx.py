@@ -81,9 +81,11 @@ class PortfolioPPTXGenerator:
         self._s2_scorecard(prs, reports)
         self._s3_trends(prs, reports)
         self._s4_comparison_chart(prs, reports)
-        self._s5_risks(prs, reports)
-        self._s6_recommendations(prs, reports)
-        self._s7_appendix(prs, reports)
+        self._s5_evm_scurve(prs, reports)           # NEW — EVM S-curve per project
+        self._s6_task_donut(prs, reports)            # NEW — Task Status Donut per project
+        self._s7_risks(prs, reports)
+        self._s8_recommendations(prs, reports)
+        self._s9_appendix(prs, reports)
 
         out = os.path.join(output_dir, "portfolio_synthesis.pptx")
         prs.save(out)
@@ -328,8 +330,11 @@ class PortfolioPPTXGenerator:
         _txt(slide, note, Inches(0.5), Inches(5.98), Inches(12.3), Inches(0.34),
              sz=10, col=_ACCENT, align=PP_ALIGN.CENTER)
 
-    # ── Slide 5: Emerging Risks & Common Blockers ──────────────────
-    def _s5_risks(self, prs, reports):
+    # ── Slide 7: Emerging Risks (was _s5) ─────────────────────────
+    def _s7_risks(self, prs, reports):
+        return self._s5_risks_impl(prs, reports)
+
+    def _s5_risks_impl(self, prs, reports):
         slide = prs.slides.add_slide(prs.slide_layouts[6])
         _bg(slide); _hdr(slide, "EMERGING RISKS & COMMON BLOCKERS ACROSS PORTFOLIO")
 
@@ -386,8 +391,11 @@ class PortfolioPPTXGenerator:
             _txt(slide, "✓  No active blockers across the portfolio",
                  Inches(6.2), Inches(2.0), Inches(6.8), Inches(0.4), sz=11, col=_GREEN)
 
-    # ── Slide 6: Strategic Recommendations ─────────────────────────
-    def _s6_recommendations(self, prs, reports):
+    # ── Slide 8: Strategic Recommendations (was _s6) ───────────────
+    def _s8_recommendations(self, prs, reports):
+        return self._s6_recommendations_impl(prs, reports)
+
+    def _s6_recommendations_impl(self, prs, reports):
         slide = prs.slides.add_slide(prs.slide_layouts[6])
         _bg(slide); _hdr(slide, "STRATEGIC RECOMMENDATIONS — PORTFOLIO LEVEL")
 
@@ -438,8 +446,11 @@ class PortfolioPPTXGenerator:
             _txt(slide, text, Inches(1.9), y+Inches(0.08), Inches(11.0), Inches(0.76),
                  sz=11, col=_GREY, wrap=True)
 
-    # ── Slide 7: Appendix ──────────────────────────────────────────
-    def _s7_appendix(self, prs, reports):
+    # ── Slide 9: Appendix (was _s7) ────────────────────────────────
+    def _s9_appendix(self, prs, reports):
+        return self._s7_appendix_impl(prs, reports)
+
+    def _s7_appendix_impl(self, prs, reports):
         slide = prs.slides.add_slide(prs.slide_layouts[6])
         _bg(slide); _hdr(slide, "APPENDIX: DETAILED METRICS PER PROJECT")
 
@@ -484,3 +495,164 @@ class PortfolioPPTXGenerator:
                 _rect(slide, cx, y, Inches(2.95), Inches(0.30), _ROWS[ri%2])
                 _txt(slide, val, cx+Inches(0.05), y+Inches(0.02),
                      Inches(2.85), Inches(0.26), sz=8, col=_WHITE)
+
+    # ── Slide 5: EVM S-Curve (one chart per project) ───────────────
+    def _s5_evm_scurve(self, prs, reports):
+        slide = prs.slides.add_slide(prs.slide_layouts[6])
+        _bg(slide); _hdr(slide, "EVM S-CURVE — PLANNED VS ACTUAL COMPLETION BY PROJECT")
+
+        valid = [r for r in reports if r.metrics.get("metric_breakdown", {}).get("trajectory_data") or r.metrics.get("trajectory_data")]
+        if not valid:
+            _txt(slide, "Insufficient date data to render S-curves. Ensure project Excel files have Baseline Start/Finish columns.",
+                 Inches(0.5), Inches(2.0), Inches(12), Inches(1.0), sz=14, col=_GREY)
+            return
+
+        # Divide slide width across projects
+        n = min(len(valid), 3)
+        chart_w = Inches(12.5 / n)
+
+        for ci, rep in enumerate(valid[:n]):
+            m  = rep.metrics
+            mb = m.get("metric_breakdown", {})
+            td = m.get("trajectory_data", mb.get("trajectory_data", []))
+            rag = rep.rag_color
+
+            # Project label
+            cx = Inches(0.3 + ci * (12.5 / n))
+            _txt(slide, rep.project_id.replace("_", " ").title()[:20],
+                 cx, Inches(1.15), chart_w, Inches(0.3),
+                 sz=11, bold=True, col=_RAG.get(rag, _ACCENT))
+
+            if len(td) < 2:
+                _txt(slide, "Insufficient date data",
+                     cx, Inches(1.5), chart_w, Inches(0.4), sz=9, col=_GREY)
+                continue
+
+            dates   = [pt["date"][:10] for pt in td if not pt.get("is_forecast")]
+            planned = [float(pt.get("planned", 0)) for pt in td if not pt.get("is_forecast")]
+            actual  = []
+            for pt in td:
+                if pt.get("is_forecast"):
+                    continue
+                v = pt.get("actual")
+                actual.append(float(v) if v is not None else (actual[-1] if actual else 0.0))
+
+            if len(dates) < 2:
+                continue
+
+            from pptx.chart.data import ChartData as _CD
+            cd = _CD()
+            cd.categories = dates
+            cd.add_series("Planned", tuple(planned))
+            cd.add_series("Actual", tuple(actual))
+
+            chart = slide.shapes.add_chart(
+                XL_CHART_TYPE.LINE,
+                cx, Inches(1.5), chart_w - Inches(0.1), Inches(5.6),
+                cd
+            ).chart
+
+            chart.has_legend = True
+            chart.has_title  = False
+            try:
+                chart.legend.position          = 4
+                chart.legend.include_in_layout = False
+                chart.legend.font.size         = Pt(8)
+                chart.legend.font.color.rgb    = _WHITE
+                # Planned = grey dashed
+                s0 = chart.series[0]
+                s0.format.line.color.rgb = _rgb(0x7F, 0x8C, 0x8D)
+                s0.format.line.width     = Pt(2)
+                s0.format.line.dash_style = 4
+                s0.marker.style          = -4096
+                # Actual = RAG colour
+                s1 = chart.series[1]
+                s1.format.line.color.rgb = _RAG.get(rag, _ACCENT)
+                s1.format.line.width     = Pt(3)
+                s1.marker.style          = -4096
+            except Exception:
+                pass
+
+        # Summary strip
+        _rect(slide, Inches(0), Inches(7.1), _W, Inches(0.4), _MID)
+        summary = " | ".join(
+            f"{r.project_id.replace('_',' ').title()}: {r.metrics.get('completion_rate',0)*100:.0f}% actual vs {r.metrics.get('expected_completion_rate',0)*100:.0f}% planned"
+            for r in valid[:3]
+        )
+        _txt(slide, summary, Inches(0.3), Inches(7.12), Inches(12.7), Inches(0.3),
+             sz=9, col=_GREY, align=PP_ALIGN.CENTER)
+
+    # ── Slide 6: Task Status Donut (one per project) ────────────────
+    def _s6_task_donut(self, prs, reports):
+        slide = prs.slides.add_slide(prs.slide_layouts[6])
+        _bg(slide); _hdr(slide, "TASK STATUS BREAKDOWN BY PROJECT")
+
+        n = min(len(reports), 3)
+
+        for ci, rep in enumerate(reports[:n]):
+            m   = rep.metrics
+            mb  = m.get("metric_breakdown", {})
+            tsb = m.get("task_status_breakdown", mb.get("task_status_breakdown", {}))
+            rag = rep.rag_color
+
+            cx = Inches(0.3 + ci * (13.0 / n))
+            cw = Inches(13.0 / n - 0.2)
+
+            # Project label
+            _txt(slide, rep.project_id.replace("_", " ").title()[:22],
+                 cx, Inches(1.15), cw, Inches(0.35),
+                 sz=12, bold=True, col=_RAG.get(rag, _ACCENT))
+
+            if not tsb or not any(tsb.values()):
+                _txt(slide, "No task data available",
+                     cx, Inches(1.6), cw, Inches(0.4), sz=10, col=_GREY)
+                continue
+
+            labels = list(tsb.keys())
+            values = [int(v) for v in tsb.values()]
+            total  = sum(values)
+
+            from pptx.chart.data import ChartData as _CD
+            cd = _CD()
+            cd.categories = labels
+            cd.add_series("Tasks", tuple(values))
+
+            donut = slide.shapes.add_chart(
+                XL_CHART_TYPE.DOUGHNUT,
+                cx, Inches(1.55), cw, Inches(5.5),
+                cd
+            ).chart
+
+            donut.has_legend = True
+            donut.has_title  = True
+            donut.chart_title.text_frame.text = f"{total} Tasks"
+            donut.chart_title.text_frame.paragraphs[0].font.size  = Pt(14)
+            donut.chart_title.text_frame.paragraphs[0].font.bold  = True
+            donut.chart_title.text_frame.paragraphs[0].font.color.rgb = _WHITE
+            try:
+                donut.legend.position          = 4
+                donut.legend.include_in_layout = False
+                donut.legend.font.size         = Pt(9)
+                donut.legend.font.color.rgb    = _WHITE
+                status_colors = {
+                    "Completed":   _GREEN,
+                    "In Progress": _rgb(0x34, 0x98, 0xDB),
+                    "Not Started": _rgb(0x95, 0xA5, 0xA6),
+                    "On Hold":     _RED,
+                }
+                for si, pt in enumerate(donut.series[0].points):
+                    col = status_colors.get(labels[si] if si < len(labels) else "", _ACCENT)
+                    pt.format.fill.solid()
+                    pt.format.fill.fore_color.rgb = col
+            except Exception:
+                pass
+
+            # Breakdown text below
+            y_off = Inches(7.1)
+            for lbl, val in zip(labels, values):
+                pct = f"{val/total*100:.0f}%" if total else "0%"
+                _txt(slide, f"{lbl}: {val} ({pct})",
+                     cx, y_off, cw, Inches(0.25), sz=8, col=_GREY)
+                y_off += Inches(0.26)
+
+    def _rgb_local(self, r, g, b): return RGBColor(r, g, b)

@@ -107,7 +107,9 @@ class BusinessPPTXGenerator:
         self._slide_title(prs, primary)
         self._slide_executive_summary(prs, primary)
         self._slide_kpi_dashboard(prs, primary)
-        self._slide_trajectory(prs, primary)       # NEW — trajectory line chart
+        self._slide_trajectory(prs, primary)
+        self._slide_evm_scurve(prs, primary)        # NEW — EVM S-curve
+        self._slide_task_donut(prs, primary)         # NEW — Task Status Donut
         self._slide_schedule_chart(prs, primary)
         self._slide_risk_register(prs, primary)
         self._slide_portfolio(prs, reports)
@@ -787,3 +789,161 @@ class BusinessPPTXGenerator:
                   Inches(0.4), Inches(7.1), Inches(12), Inches(0.3),
                   font_size=8, color=_rgb(0x60, 0x80, 0xA0))
 
+
+    # ── EVM S-Curve Slide ──────────────────────────────────────────
+    def _slide_evm_scurve(self, prs, report: HealthReport):
+        slide = prs.slides.add_slide(prs.slide_layouts[6])
+        _slide_bg(slide, _DARK_BG)
+        m   = report.metrics
+        mb  = m.get("metric_breakdown", {})
+        td  = m.get("trajectory_data", mb.get("trajectory_data", []))
+        rag = report.rag_color
+
+        _add_rect(slide, Inches(0), Inches(0), _SLIDE_W, Inches(1.1), _MID_BG)
+        _add_text(slide, "EVM S-CURVE — PLANNED vs ACTUAL COMPLETION",
+                  Inches(0.4), Inches(0.2), Inches(9), Inches(0.7),
+                  font_size=22, bold=True, color=_WHITE)
+        traj_col = {"IMPROVING": _GREEN, "STABLE": _AMBER, "DETERIORATING": _RED}.get(
+            m.get("timeline_trajectory", "STABLE"), _ACCENT)
+        _add_rect(slide, Inches(10.5), Inches(0.2), Inches(2.5), Inches(0.65), traj_col)
+        _add_text(slide, m.get("timeline_trajectory", "STABLE"),
+                  Inches(10.5), Inches(0.2), Inches(2.5), Inches(0.65),
+                  font_size=14, bold=True, color=_WHITE, align=PP_ALIGN.CENTER)
+
+        if td and len(td) >= 2:
+            dates   = [pt["date"][:10] for pt in td if not pt.get("is_forecast")]
+            planned = [float(pt.get("planned", 0)) for pt in td if not pt.get("is_forecast")]
+            actual_raw = [pt.get("actual") for pt in td if not pt.get("is_forecast")]
+            # Fill None with last known value
+            actual = []
+            last = 0.0
+            for v in actual_raw:
+                if v is not None: last = float(v)
+                actual.append(last)
+
+            chart_data = ChartData()
+            chart_data.categories = dates
+            chart_data.add_series("Planned (Baseline)", tuple(planned))
+            chart_data.add_series("Actual Progress (EV)", tuple(actual))
+
+            chart = slide.shapes.add_chart(
+                XL_CHART_TYPE.LINE,
+                Inches(0.4), Inches(1.2), Inches(12.5), Inches(4.8),
+                chart_data
+            ).chart
+
+            chart.has_legend = True
+            chart.has_title  = False
+            try:
+                chart.legend.position          = 4
+                chart.legend.include_in_layout = False
+                chart.legend.font.size         = Pt(12)
+                chart.legend.font.color.rgb    = _WHITE
+                s0 = chart.series[0]
+                s0.format.line.color.rgb  = _rgb(0x7F, 0x8C, 0x8D)
+                s0.format.line.width      = Pt(3)
+                s0.format.line.dash_style = 4
+                s0.marker.style           = -4096
+                s1 = chart.series[1]
+                s1.format.line.color.rgb  = _RED if rag == "RED" else _GREEN
+                s1.format.line.width      = Pt(4)
+                s1.marker.style           = -4096
+                chart.value_axis.tick_labels.font.size = Pt(10)
+            except Exception:
+                pass
+
+            # Key metrics strip
+            cr  = m.get("completion_rate", 0) * 100
+            exp = m.get("expected_completion_rate", 0) * 100
+            gap = cr - exp
+            _add_rect(slide, Inches(0), Inches(6.2), _SLIDE_W, Inches(0.5), _MID_BG)
+            _add_text(slide,
+                f"Actual: {cr:.1f}%  |  Planned: {exp:.1f}%  |  Gap: {gap:+.1f}%  |  Max Delay: {m.get('max_delay_days', 0)}d",
+                Inches(0.4), Inches(6.22), Inches(12.5), Inches(0.42),
+                font_size=13, color=_LIGHT_GREY, align=PP_ALIGN.CENTER)
+        else:
+            _add_rect(slide, Inches(0.4), Inches(1.3), Inches(12.5), Inches(4.5), _MID_BG)
+            _add_text(slide,
+                "Insufficient baseline date data to generate S-curve.\n"
+                "Ensure your Excel file has Baseline Start2 / Baseline Finish2 columns populated.",
+                Inches(0.6), Inches(2.5), Inches(12), Inches(2.0),
+                font_size=16, color=_LIGHT_GREY, wrap=True)
+
+    # ── Task Status Donut Slide ────────────────────────────────────
+    def _slide_task_donut(self, prs, report: HealthReport):
+        slide = prs.slides.add_slide(prs.slide_layouts[6])
+        _slide_bg(slide, _DARK_BG)
+        m   = report.metrics
+        mb  = m.get("metric_breakdown", {})
+        tsb = m.get("task_status_breakdown", mb.get("task_status_breakdown", {}))
+        rag = report.rag_color
+
+        _add_rect(slide, Inches(0), Inches(0), _SLIDE_W, Inches(1.1), _MID_BG)
+        _add_text(slide, "TASK STATUS BREAKDOWN",
+                  Inches(0.4), Inches(0.2), Inches(9), Inches(0.7),
+                  font_size=22, bold=True, color=_WHITE)
+
+        if tsb and any(tsb.values()):
+            labels = list(tsb.keys())
+            values = [int(v) for v in tsb.values()]
+            total  = sum(values)
+
+            chart_data = ChartData()
+            chart_data.categories = labels
+            chart_data.add_series("Tasks", tuple(values))
+
+            donut = slide.shapes.add_chart(
+                XL_CHART_TYPE.DOUGHNUT,
+                Inches(1.0), Inches(1.2), Inches(7.0), Inches(5.8),
+                chart_data
+            ).chart
+
+            donut.has_legend = True
+            donut.has_title  = True
+            donut.chart_title.text_frame.text = f"{total} Total Tasks"
+            donut.chart_title.text_frame.paragraphs[0].font.size  = Pt(16)
+            donut.chart_title.text_frame.paragraphs[0].font.bold  = True
+            donut.chart_title.text_frame.paragraphs[0].font.color.rgb = _WHITE
+            try:
+                donut.legend.position          = 4
+                donut.legend.include_in_layout = False
+                donut.legend.font.size         = Pt(12)
+                donut.legend.font.color.rgb    = _WHITE
+                status_colors = {
+                    "Completed":   _GREEN,
+                    "In Progress": _rgb(0x34, 0x98, 0xDB),
+                    "Not Started": _rgb(0x95, 0xA5, 0xA6),
+                    "On Hold":     _RED,
+                }
+                for si, pt in enumerate(donut.series[0].points):
+                    col = status_colors.get(labels[si] if si < len(labels) else "", _ACCENT)
+                    pt.format.fill.solid()
+                    pt.format.fill.fore_color.rgb = col
+            except Exception:
+                pass
+
+            # Right panel — stats
+            _add_text(slide, "BREAKDOWN",
+                      Inches(8.5), Inches(1.5), Inches(4.5), Inches(0.4),
+                      font_size=12, bold=True, color=_ACCENT)
+            status_colors_rgb = {
+                "Completed":   _GREEN,
+                "In Progress": _rgb(0x34, 0x98, 0xDB),
+                "Not Started": _rgb(0x95, 0xA5, 0xA6),
+                "On Hold":     _RED,
+            }
+            for i, (lbl, val) in enumerate(zip(labels, values)):
+                y = Inches(2.0 + i * 0.85)
+                _add_rect(slide, Inches(8.5), y, Inches(4.5), Inches(0.75), _MID_BG)
+                _add_rect(slide, Inches(8.5), y, Inches(0.08), Inches(0.75),
+                          status_colors_rgb.get(lbl, _ACCENT))
+                pct = f"{val/total*100:.1f}%" if total else "0%"
+                _add_text(slide, lbl, Inches(8.65), y+Inches(0.04),
+                          Inches(3.0), Inches(0.35), font_size=12, color=_LIGHT_GREY)
+                _add_text(slide, f"{val} ({pct})", Inches(8.65), y+Inches(0.38),
+                          Inches(3.8), Inches(0.32), font_size=14, bold=True, color=_WHITE)
+        else:
+            _add_rect(slide, Inches(0.4), Inches(1.3), Inches(12.5), Inches(3.0), _MID_BG)
+            _add_text(slide, "No task status data available.",
+                      Inches(0.6), Inches(2.5), Inches(12), Inches(1.0),
+                      font_size=16, color=_LIGHT_GREY)

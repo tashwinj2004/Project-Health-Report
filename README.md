@@ -44,7 +44,7 @@ python app.py
 
 | Deliverable | Location |
 |---|---|
-| **Phase 1 — RAG Methodology (1 page)** | `docs/RAG_METHODOLOGY.md` |
+| **Phase 1 — RAG Methodology (1 page)** | `READ_FIRST_Deliverables/RAG_METHODOLOGY.md` |
 | **Phase 2 — Working AI Agent** | `backend/agents/` (4 agents) |
 | **Sample weekly outputs** | `vector_store/outputs/plan_b/` and `vector_store/outputs/sp_project/` |
 | **Phase 3 — Monthly Presentation (.pptx)** | Generated via Monthly View → Download |
@@ -54,7 +54,7 @@ python app.py
 
 ## Phase 1 — RAG Framework
 
-See `docs/RAG_METHODOLOGY.md` for the full one-page methodology.
+See `READ_FIRST_Deliverables/RAG_METHODOLOGY.md` for the full one-page methodology.
 
 **Summary — 5 signals mapped to RAG:**
 
@@ -241,7 +241,7 @@ All newly created users are **active by default** and can login immediately.
 │   ├── plan_b/presentation.pptx       ← Sample weekly output 1
 │   ├── sp_project/presentation.pptx   ← Sample weekly output 2
 │   └── portfolio/portfolio_synthesis.pptx  ← Monthly synthesis
-├── docs/
+├── READ_FIRST_Deliverables/
 │   ├── RAG_METHODOLOGY.md      ← Phase 1 deliverable
 │   └── README.md               ← Full documentation
 ├── .env                        ← API keys and config

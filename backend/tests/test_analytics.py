@@ -30,12 +30,17 @@ TODAY = date.today()
 def _make_tasks(pcts, slippage_days=0, blockers=None):
     tasks = []
     for i, pct in enumerate(pcts):
-        bf = TODAY - timedelta(days=30)
-        af = TODAY - timedelta(days=30 - slippage_days)
+        is_last = (i == len(pcts) - 1)
+        if is_last:
+            bf = TODAY - timedelta(days=30)
+            af = TODAY - timedelta(days=30 - slippage_days)
+        else:
+            bf = TODAY + timedelta(days=30)
+            af = None
         tasks.append(TaskRow(
             task_name=f"Task {i}",
             baseline_finish=bf,
-            actual_finish=af if i == len(pcts) - 1 else None,
+            actual_finish=af,
             pct_complete=pct,
             blocker_comment=blockers[i] if blockers and i < len(blockers) else None,
             data_quality="clean",

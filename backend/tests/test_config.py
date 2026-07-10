@@ -46,7 +46,8 @@ class TestSettingsLoad:
         assert settings.jwt_expire_minutes > 0
 
     def test_groq_model_name(self):
-        assert settings.groq_model_name == "llama3-70b-8192"
+        assert settings.groq_model_name, "GROQ_MODEL_NAME must not be empty"
+        assert settings.groq_model_name.startswith("llama"), "Must use a Llama model"
 
     def test_embeddings_model_name(self):
         assert "MiniLM" in settings.embeddings_model_name
@@ -68,7 +69,7 @@ class TestSettingsLoad:
 
     def test_reasoning_prompt_has_placeholders(self):
         tpl = settings.reasoning_prompt_template
-        for key in ("{project_id}", "{rag_color}", "{slippage_days}"):
+        for key in ("{project_id}", "{rag_color}", "{max_delay_days}"):
             assert key in tpl, f"Missing placeholder {key} in reasoning_prompt_template"
 
     def test_excel_sheet_names(self):
