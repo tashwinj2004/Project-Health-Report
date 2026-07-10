@@ -1,0 +1,63 @@
+{
+  "project_id": "s2p_verify",
+  "generated_at": "2026-07-09T17:30:44.782592",
+  "slides": [
+    {
+      "title": "Executive Summary",
+      "bullets": [
+        "Total projects reviewed: 1",
+        "RED: 1 project(s)"
+      ],
+      "speaker_notes": "Overview of all active projects and their current RAG status."
+    },
+    {
+      "title": "Macro Portfolio Trends",
+      "bullets": [
+        "s2p_verify: 66% complete, 16d slippage, DETERIORATING"
+      ],
+      "speaker_notes": "High-level completion and slippage trends across the portfolio."
+    },
+    {
+      "title": "Emerging Risks",
+      "bullets": [
+        "s2p_verify [RED]: trajectory DETERIORATING"
+      ],
+      "speaker_notes": "Projects with deteriorating trajectory or RED status."
+    },
+    {
+      "title": "Deep-Dive: Active Blockers",
+      "bullets": [
+        "[s2p_verify] Done",
+        "[s2p_verify] With OTK as of 23rd march",
+        "[s2p_verify] Yet to receive Sign off"
+      ],
+      "speaker_notes": "All active blockers requiring executive attention."
+    },
+    {
+      "title": "Strategic Actions & Recommendations",
+      "bullets": [
+        "URGENT \u2014 s2p_verify: escalate blockers immediately"
+      ],
+      "speaker_notes": "Recommended immediate actions for programme leadership."
+    },
+    {
+      "title": "Programme Narrative",
+      "bullets": [
+        "## HEALTH SUMMARY",
+        "The project is currently in a RED RAG status, with a primary driver being the significant deviation from the expected completion rate. The project is behind schedule, with a completion rate of 66.2% compared to the expected 80.0%. This has resulted in a velocity deficit of -13.8%.",
+        "## KEY FINDINGS & RECOMMENDATIONS",
+        "* SCHEDULE: 2 tasks behind, maximum delay of 16 days, urgency level is high.",
+        "* VELOCITY: actual 66.2% vs expected 80.0%, deficit=-13.8%.",
+        "* RISK: 4 at-risk tasks, 0 on hold, threat assessment indicates a moderate risk."
+      ],
+      "speaker_notes": "Full narrative available in the health report document."
+    },
+    {
+      "title": "Appendix: Raw Metrics",
+      "bullets": [
+        "s2p_verify: slip=16d, completion=66.2%, blockers=4, confidence=100%"
+      ],
+      "speaker_notes": "Detailed per-project metrics for reference."
+    }
+  ]
+}

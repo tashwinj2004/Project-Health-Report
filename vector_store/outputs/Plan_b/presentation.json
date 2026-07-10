@@ -1,0 +1,61 @@
+{
+  "project_id": "plan_b",
+  "generated_at": "2026-07-10T12:14:07.104532",
+  "slides": [
+    {
+      "title": "Executive Summary",
+      "bullets": [
+        "Total projects reviewed: 1",
+        "RED: 1 project(s)"
+      ],
+      "speaker_notes": "Overview of all active projects and their current RAG status."
+    },
+    {
+      "title": "Macro Portfolio Trends",
+      "bullets": [
+        "plan_b: 44% complete, 149d slippage, STABLE"
+      ],
+      "speaker_notes": "High-level completion and slippage trends across the portfolio."
+    },
+    {
+      "title": "Emerging Risks",
+      "bullets": [
+        "plan_b [RED]: trajectory STABLE"
+      ],
+      "speaker_notes": "Projects with deteriorating trajectory or RED status."
+    },
+    {
+      "title": "Deep-Dive: Active Blockers",
+      "bullets": [
+        "No active blockers"
+      ],
+      "speaker_notes": "All active blockers requiring executive attention."
+    },
+    {
+      "title": "Strategic Actions & Recommendations",
+      "bullets": [
+        "URGENT \u2014 plan_b: escalate blockers immediately"
+      ],
+      "speaker_notes": "Recommended immediate actions for programme leadership."
+    },
+    {
+      "title": "Programme Narrative",
+      "bullets": [
+        "## HEALTH SUMMARY",
+        "The overall project health is RED, primarily driven by the significant underperformance of the Zycus - UniSan S2P Implementation stage, which is currently at 44.0% completion against an expected 64.8%. This substantial gap has resulted in a velocity deficit of 20.8%. The project is facing a maximum delay of 149 days and is 3 tasks behind schedule.",
+        "## KEY FINDINGS & RECOMMENDATIONS",
+        "* SCHEDULE: 3 tasks behind, max delay 149 days, urgency level High",
+        "* VELOCITY: actual 44.0% vs expected 64.8%, deficit=-20.8%",
+        "* RISK: 1 at-risk tasks, 0 on hold, threat assessment Moderate"
+      ],
+      "speaker_notes": "Full narrative available in the health report document."
+    },
+    {
+      "title": "Appendix: Raw Metrics",
+      "bullets": [
+        "plan_b: slip=149d, completion=44.0%, blockers=0, confidence=100%"
+      ],
+      "speaker_notes": "Detailed per-project metrics for reference."
+    }
+  ]
+}

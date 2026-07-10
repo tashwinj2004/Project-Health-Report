@@ -1,0 +1,63 @@
+{
+  "project_id": "sp_project",
+  "generated_at": "2026-07-10T12:14:14.270926",
+  "slides": [
+    {
+      "title": "Executive Summary",
+      "bullets": [
+        "Total projects reviewed: 1",
+        "RED: 1 project(s)"
+      ],
+      "speaker_notes": "Overview of all active projects and their current RAG status."
+    },
+    {
+      "title": "Macro Portfolio Trends",
+      "bullets": [
+        "sp_project: 71% complete, 217d slippage, DETERIORATING"
+      ],
+      "speaker_notes": "High-level completion and slippage trends across the portfolio."
+    },
+    {
+      "title": "Emerging Risks",
+      "bullets": [
+        "sp_project [RED]: trajectory DETERIORATING"
+      ],
+      "speaker_notes": "Projects with deteriorating trajectory or RED status."
+    },
+    {
+      "title": "Deep-Dive: Active Blockers",
+      "bullets": [
+        "[sp_project] Yet to recieve Sign off",
+        "[sp_project] Yet to recieve Sign off",
+        "[sp_project] With OTK as of 23rd march"
+      ],
+      "speaker_notes": "All active blockers requiring executive attention."
+    },
+    {
+      "title": "Strategic Actions & Recommendations",
+      "bullets": [
+        "URGENT \u2014 sp_project: escalate blockers immediately"
+      ],
+      "speaker_notes": "Recommended immediate actions for programme leadership."
+    },
+    {
+      "title": "Programme Narrative",
+      "bullets": [
+        "## HEALTH SUMMARY",
+        "The overall project health is RED, primarily driven by the underperformance of the Zycus - Titan S2P Implementation stage, which is currently at 71.0% completion against an expected 87.5%. This significant shortfall has resulted in a substantial delay, with a maximum delay of 217 days. The project is experiencing a deteriorating trajectory, indicating a high risk of further slippage if corrective actions are not taken promptly.",
+        "## KEY FINDINGS & RECOMMENDATIONS",
+        "* SCHEDULE: 23 tasks behind schedule, with a maximum delay of 217 days and an urgency level of high.",
+        "* VELOCITY: Actual completion rate is 71.0% versus the expected 87.5%, resulting in a deficit of -16.5%.",
+        "* RISK: 11 tasks are at risk, with no tasks on hold, and the threat assessment indicates a moderate to high risk of further delays."
+      ],
+      "speaker_notes": "Full narrative available in the health report document."
+    },
+    {
+      "title": "Appendix: Raw Metrics",
+      "bullets": [
+        "sp_project: slip=217d, completion=71.0%, blockers=7, confidence=100%"
+      ],
+      "speaker_notes": "Detailed per-project metrics for reference."
+    }
+  ]
+}

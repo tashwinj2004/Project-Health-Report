@@ -1,0 +1,39 @@
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pdb
+.pytest_cache/
+*.egg-info/
+
+# Secrets — DO NOT COMMIT
+.env
+
+# FAISS index files (large binary)
+vector_store/*.faiss
+vector_store/*.pkl
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+pip_install_log.txt
+
+# Temp test scripts (already deleted)
+finish.py
+syn2.py
+debug_planb.py
+inspect_planb.py

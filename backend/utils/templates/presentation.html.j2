@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title }}</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reset.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/black.css">
+  <style>
+    .rag-badge {
+      display: inline-block;
+      padding: 6px 20px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 1.1em;
+      margin: 8px 4px;
+    }
+    .rag-GREEN  { background: #27ae60; color: #fff; }
+    .rag-AMBER  { background: #f39c12; color: #fff; }
+    .rag-RED    { background: #e74c3c; color: #fff; }
+    .metric-card {
+      display: inline-block;
+      background: rgba(255,255,255,0.1);
+      border-radius: 8px;
+      padding: 12px 20px;
+      margin: 8px;
+      min-width: 140px;
+    }
+    .metric-label { font-size: 0.75em; opacity: 0.7; }
+    .metric-value { font-size: 1.6em; font-weight: bold; }
+  </style>
+</head>
+<body>
+<div class="reveal">
+  <div class="slides">
+
+    {% for slide in slides %}
+    <section>
+      <h2>{{ slide.title }}</h2>
+
+      {% if slide.rag_color %}
+      <div>
+        <span class="rag-badge rag-{{ slide.rag_color }}">{{ slide.rag_color }}</span>
+      </div>
+      {% endif %}
+
+      {% if slide.metrics %}
+      <div>
+        {% for label, value in slide.metrics.items() %}
+        <div class="metric-card">
+          <div class="metric-label">{{ label }}</div>
+          <div class="metric-value">{{ value }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <ul>
+        {% for bullet in slide.bullets %}
+        <li>{{ bullet }}</li>
+        {% endfor %}
+      </ul>
+
+      {% if slide.speaker_notes %}
+      <aside class="notes">{{ slide.speaker_notes }}</aside>
+      {% endif %}
+    </section>
+    {% endfor %}
+
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script>Reveal.initialize({ hash: true, slideNumber: true });</script>
+</body>
+</html>
